@@ -17,7 +17,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 retry_delay=${FETCH_RETRY_DELAY:-5}
 
 curl_argv() {
-    printf '%s\n' curl -fsSL --retry 3 --retry-all-errors --retry-delay "$retry_delay" \
+    printf '%s\n' curl -fsSL --retry 3 --retry-delay "$retry_delay" \
         --connect-timeout 30 --max-time 600 -o "$2" "$1"
 }
 if [ "${1:-}" = "--print-curl-argv" ]; then

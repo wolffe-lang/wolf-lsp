@@ -1,0 +1,13 @@
+# The editors the CI lanes install: one release asset a line, held to its sha256.
+#   editor  repository  tag  asset  sha256
+# The tag is a release that does not move (never `stable`, `latest` or `nightly`).
+# `ci/fetch-editor EDITOR ASSET OUT` fetches by this file and refuses any other bytes.
+# Moving a pin is a change of its own: a new tag, with every digest read again from the
+# downloaded asset. The macOS and Linux Neovim assets' names are the ones the release
+# carries since 0.11 (the linux tarball was `nvim-linux64.tar.gz` before).
+nvim neovim/neovim v0.12.7 nvim-linux-x86_64.tar.gz bb488a65a18b75c4bf35f128ac91b962eab845ba0e89685f33609b70f6090a12
+nvim neovim/neovim v0.12.7 nvim-macos-arm64.tar.gz 465d836c7a5bf950f026c4f2debc4764f5699a26e56f431da098bcbbfeab2c70
+nvim neovim/neovim v0.12.7 nvim-win64.zip c487a2c4fbbe633b62e2c981dbd775c1fd01e11312043d15ca613532565e54ab
+hx helix-editor/helix 25.07.1 helix-25.07.1-x86_64-linux.tar.xz 3f08e63ecd388fff657ad39722f88bb03dcf326f1f2da2700d99e1dc40ab2e8b
+hx helix-editor/helix 25.07.1 helix-25.07.1-aarch64-macos.tar.xz 00b1651b4fdbbe0a2ae981c8e76b858bd26a7c33f5b3583f3b6bb9137d54f1ff
+hx helix-editor/helix 25.07.1 helix-25.07.1-x86_64-windows.zip 5c8325ced8bacd8418d62706f669e96d9c3578a9237526e34d546900cbc049b6

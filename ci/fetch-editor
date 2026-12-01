@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# fetch-editor — one pinned editor release asset, refused unless its sha256 is the pin.
+#
+#   ci/fetch-editor [--pin FILE] EDITOR ASSET OUT
+#   ci/fetch-editor --print-curl-argv URL OUT
+#
+# ci/editors.pin names, per asset, the release repository, the tag and the sha256.
+# The download is retried through any transient error (GitHub has answered a release
+# download with HTTP 618 and with 500, which --retry alone does not count) and bounded
+# in time. A fetch that fails for good prints `FETCH-FAILURE <url> curl-exit=<n>` and
+# exits 2. Bytes that are not the pin print `REFUSED …` with both digests, leave nothing
+# at OUT, and exit 1; an asset the pin does not list exits 64. $FETCH_RETRY_DELAY is the
+# seconds between retries (default 5); $EDITOR_RELEASE_BASE replaces https://github.com
+# (the rows' loopback server). Runs under bash on all three runners.
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+retry_delay=${FETCH_RETRY_DELAY:-5}
+
+curl_argv() {
+    printf '%s\n' curl -fsSL --retry 3 --retry-all-errors --retry-delay "$retry_delay" \
+        --connect-timeout 30 --max-time 600 -o "$2" "$1"
+}
+if [ "${1:-}" = "--print-curl-argv" ]; then
+    curl_argv "$2" "$3"
+    exit 0
+fi
+
+pin=$here/editors.pin
+if [ "${1:-}" = "--pin" ]; then pin=$2; shift 2; fi
+editor=${1:?editor} asset=${2:?asset} out=${3:?out}
+
+line=$(awk -v e="$editor" -v a="$asset" '$1 !~ /^#/ && $1 == e && $4 == a { print; exit }' "$pin")
+if [ -z "$line" ]; then
+    echo "fetch-editor: REFUSED — $editor $asset is not in $pin" >&2
+    exit 64
+fi
+read -r _ repo tag _ want <<<"$line"
+url=${EDITOR_RELEASE_BASE:-https://github.com}/$repo/releases/download/$tag/$asset
+
+sha256() {
+    if command -v sha256sum >/dev/null 2>&1; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi
+}
+
+tmp=$(mktemp "${TMPDIR:-/tmp}/fetch-editor.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+echo "fetch-editor: $url"
+rc=0
+# shellcheck disable=SC2046
+set -- $(curl_argv "$url" "$tmp")
+"$@" || rc=$?
+if [ "$rc" -ne 0 ]; then
+    echo "FETCH-FAILURE $url curl-exit=$rc" >&2
+    exit 2
+fi
+have=$(sha256 "$tmp")
+if [ "$have" != "$want" ]; then
+    echo "fetch-editor: REFUSED — $asset sha256 $have, pin wants $want" >&2
+    exit 1
+fi
+mv "$tmp" "$out"
+echo "fetch-editor: $asset sha256 $have OK"

@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-01 — the pin at 0.2.42
+
+**Pinned to wolf 0.2.42** (`95e4053`, release 462649415), one release. All five
+release assets were acquired by digest, each digest read twice against the
+release API and each download hashed twice, and the linux x64 and darwin arm64
+archives hashed member by member. It is the release, never wolf-lang's trunk.
+The bundled std is wolf-std `d58f9e1c`; the pairing is lupin 0.1.63.
+
+Two vendored spec files moved:
+- `prelude.json` gains one name (249), `os_hostname`, a function no client
+  lists; there is no new type (`type-names: 18 painted, 10 unpainted, 27
+  candidates`).
+- `anchors.json` gains one key, `os.hostname` (755, 0 dropped, 0 retargeted).
+
+`grammar.ebnf` does not move, and neither do the server crates.
+
+**74 scripted transcripts re-recorded**, every one by its header alone.
+**Captured smokes**: all six replayed record for record and restamped.
+
+Replay 80 of 80, onetruth 17 × 9. The compatibility statement moves to
+`0.2.42` for every client. Record: `docs/PIN-0242.md`.
+
 ## 2026-11-26 — the pin at 0.2.41
 
 **Pinned to wolf 0.2.41** (`0261597`, release 458496472), five releases in one

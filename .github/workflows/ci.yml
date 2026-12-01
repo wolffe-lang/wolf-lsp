@@ -304,10 +304,11 @@ jobs:
       # Neovim from its own release assets rather than from three different
       # package managers, so all three runners agree on a version.
       #
-      # `stable` is a real tag in `neovim/neovim` that always points at the
-      # latest stable release; the plugin's floor is 0.11 and `:checkhealth`
-      # enforces it, so tracking stable is the honest choice — a plugin whose
-      # CI pins an old editor stops noticing the day the editor changes.
+      # The release is pinned in ci/editors.pin by tag and sha256, and fetched by
+      # ci/fetch-editor (retried, bounded, refused on any other bytes). It used to
+      # follow `stable`, a tag that moves, so the editor rows changed meaning with
+      # no commit. The plugin's floor is 0.11 and `:checkhealth` enforces it; moving
+      # the pin is a change of its own.
       #
       # These asset NAMES have churned historically (the linux tarball was
       # `nvim-linux64.tar.gz` before 0.11). A rename therefore fails this step
@@ -318,8 +319,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl -fsSL -o nvim.tar.gz \
-            https://github.com/neovim/neovim/releases/download/stable/nvim-linux-x86_64.tar.gz
+          ci/fetch-editor nvim nvim-linux-x86_64.tar.gz nvim.tar.gz
           tar xzf nvim.tar.gz
           echo "$PWD/nvim-linux-x86_64/bin" >> "$GITHUB_PATH"
 
@@ -328,28 +328,34 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl -fsSL -o nvim.tar.gz \
-            https://github.com/neovim/neovim/releases/download/stable/nvim-macos-arm64.tar.gz
+          ci/fetch-editor nvim nvim-macos-arm64.tar.gz nvim.tar.gz
           # The macOS tarballs are notarised; extended attributes on the
           # extracted tree make Gatekeeper refuse the binary on some runners.
           xattr -c nvim.tar.gz || true
           tar xzf nvim.tar.gz
           echo "$PWD/nvim-macos-arm64/bin" >> "$GITHUB_PATH"
 
+      - name: Fetch Neovim (windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: ci/fetch-editor nvim nvim-win64.zip nvim.zip
+
       - name: Install Neovim (windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Invoke-WebRequest -Uri `
-            'https://github.com/neovim/neovim/releases/download/stable/nvim-win64.zip' `
-            -OutFile nvim.zip
           Expand-Archive -Path nvim.zip -DestinationPath .
           "$PWD\nvim-win64\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
       # Presence is the gate. `cargo test --test nvim_plugin` skips politely
       # when there is no editor, and a job whose whole purpose is the editor
       # must not be allowed to take that exit.
+      - name: The editor pins, offline rows and the real archives
+        if: runner.os == 'Linux'
+        shell: bash
+        run: python3 -I ci/editor-pin-test.py
+
       - name: Neovim version (the floor is 0.11)
         shell: bash
         run: nvim --version
@@ -752,8 +758,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl -fsSL -o hx.tar.xz \
-            https://github.com/helix-editor/helix/releases/download/25.07.1/helix-25.07.1-x86_64-linux.tar.xz
+          ci/fetch-editor hx helix-25.07.1-x86_64-linux.tar.xz hx.tar.xz
           tar xJf hx.tar.xz
           echo "$PWD/helix-25.07.1-x86_64-linux" >> "$GITHUB_PATH"
 
@@ -762,20 +767,21 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl -fsSL -o hx.tar.xz \
-            https://github.com/helix-editor/helix/releases/download/25.07.1/helix-25.07.1-aarch64-macos.tar.xz
+          ci/fetch-editor hx helix-25.07.1-aarch64-macos.tar.xz hx.tar.xz
           xattr -c hx.tar.xz || true
           tar xJf hx.tar.xz
           echo "$PWD/helix-25.07.1-aarch64-macos" >> "$GITHUB_PATH"
+
+      - name: Fetch helix (windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: ci/fetch-editor hx helix-25.07.1-x86_64-windows.zip hx.zip
 
       - name: Install helix (windows)
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          Invoke-WebRequest -Uri `
-            'https://github.com/helix-editor/helix/releases/download/25.07.1/helix-25.07.1-x86_64-windows.zip' `
-            -OutFile hx.zip
           Expand-Archive -Path hx.zip -DestinationPath .
           "$PWD\helix-25.07.1-x86_64-windows" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 

@@ -12,7 +12,7 @@
 return {
   client = "wolf.nvim",
   client_version = "0.0.1",
-  min = "0.2.41",
-  max_tested = "0.2.41",
-  verified = "2026-11-26",
+  min = "0.2.42",
+  max_tested = "0.2.42",
+  verified = "2026-12-01",
 }

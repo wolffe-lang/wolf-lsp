@@ -12,7 +12,7 @@
 export const COMPAT = {
 	client: 'wolf (VS Code extension)',
 	clientVersion: '0.0.1',
-	min: '0.2.41',
-	maxTested: '0.2.41',
-	verified: '2026-11-26',
+	min: '0.2.42',
+	maxTested: '0.2.42',
+	verified: '2026-12-01',
 } as const;

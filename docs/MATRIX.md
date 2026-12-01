@@ -6,6 +6,38 @@ verified at, the evidence for that tier, and (for T1 and T2) the CI job that
 re-checks the evidence on every push. A row that claims a verification it does
 not have is a bug in this file.
 
+**Last reviewed against wolf pin `95e4053`, 2026-12-01** (the pin at 0.2.42).
+That is the wolf-lang release tag `v0.2.42`, one release past `0261597`. The
+pinned version string is the bare `wolf 0.2.42 (wolfgang, pin 95e4053)` and
+`lspconf doctor` reports READY against the **acquired release artifact**: the
+aarch64-apple-darwin archive of release 462649415, sha256 `0ff7cdd7…`, on the
+macOS development machine, whose `wolf --version` printed the `PIN` string (and
+`paired with lupin 0.1.63 (reference interpreter), pin 5f1f1c9…`). The four
+host archives and the musl runtime were downloaded and hashed twice, equal to
+the release API, and the linux x64 and darwin arm64 archives member by member.
+`PIN` records the peeled `v0.2.42^{commit}`,
+`95e4053fc4cb818e18454057bc5557f75d5571c3`. Full record: `docs/PIN-0242.md`.
+
+**ALL 80 REPLAY AT THIS PIN**: the 74 scripted transcripts re-recorded and the
+six captured smokes replayed and restamped. None was re-captured.
+
+- **All 74 re-recorded files moved by their header alone.** 0 `s2c` and 0
+  `c2s` lines changed. The server's crates (`crates/wolf_query`,
+  `crates/wolf_lsp`) are the same trees at both tags, and the seventeen samples
+  the same blobs.
+- **No smoke was re-captured**: each of the six, with only its header's
+  `wolf_pin` swapped, replayed record for record against the 0.2.42 server
+  (emacs 10, fackr 9, facsimile 7, helix 9, nvim 15, vscode 30 records).
+- `onetruth`: 17 samples × 9 profiles, 0 known divergences, zero unfiled.
+- **The declared range MOVED, it did not widen**: `min` and `max_tested` are
+  both `0.2.42`.
+- **No type name joined**: the one new prelude name, `os_hostname`, is a
+  function (`type-names: 18 painted, 10 unpainted, 27 prelude-list
+  candidates`). The grammar does not move, so neither does the TextMate grammar.
+- **The editors' grammar pin does not move: still `936a96f`.**
+
+The stamp at `0261597` that follows is kept as written.
+
 **Last reviewed against wolf pin `0261597`, 2026-11-26** (the pin at 0.2.41).
 That is the wolf-lang release tag `v0.2.41`; the five releases since `5adf3d9`
 are crossed in one move. The pinned version string is the bare `wolf 0.2.41

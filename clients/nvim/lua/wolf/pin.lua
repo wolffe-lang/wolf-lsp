@@ -7,6 +7,6 @@
 -- define, and this repo's only honest fact today is one exact pin.
 return {
   commit = "95e4053fc4cb818e18454057bc5557f75d5571c3",
-  version = "wolf 0.2.42 (wolfgang, pin 95e4053)",
+  version = "wolf 0.2.41 (wolfgang, pin 0261597)",
   serves_lsp = true,
 }

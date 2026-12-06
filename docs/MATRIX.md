@@ -6,6 +6,24 @@ verified at, the evidence for that tier, and (for T1 and T2) the CI job that
 re-checks the evidence on every push. A row that claims a verification it does
 not have is a bug in this file.
 
+**Last reviewed against wolf pin `0c12ede`, 2026-12-06** (the pin at 0.2.45).
+The published tag `v0.2.45` peels to
+`0c12edec295d7ec32091555382123ee3e65d1004`. The acquired Darwin arm64
+archive's SHA256 is
+`6e6525a462715b55c535ecc92477254ee76aa270643c49742ba23c9005a25c0d`,
+checked independently with shasum and openssl against the release API.
+`wolf --version` prints `wolf 0.2.45 (wolfgang, pin 0c12ede)`.
+
+All 80 transcripts replay: 74 scripted sessions were re-recorded, and the six
+retained editor smokes replayed exactly before their pin headers were restamped.
+Every transcript body is unchanged. This is conformance replay on darwin arm64,
+not a fresh editor capture or a new measurement on another operating system.
+The declared compatibility point is now 0.2.45; editor capture histories below
+remain their original measurements. Imported-module navigation regressions are
+covered separately in `tests/member_navigation.rs`. See `CHANGELOG.md`.
+
+The previous review is retained below.
+
 **Last reviewed against wolf pin `95e4053`, 2026-12-01** (the pin at 0.2.42).
 That is the wolf-lang release tag `v0.2.42`, one release past `0261597`. The
 pinned version string is the bare `wolf 0.2.42 (wolfgang, pin 95e4053)` and

@@ -112,6 +112,13 @@ cache CI uses, and then to `wolf` on `PATH`. `doctor` reports which one
 won, because "works on my machine" is usually a second `wolf` earlier in
 `PATH`.
 
+The current pin is wolf 0.2.45. It includes package discovery for navigation
+from an imported module even when its importer is closed. At older pins,
+opening only a module that imports its siblings can leave enum variants,
+fields and methods without references. Updating this repository does not
+replace the compiler an editor already runs; check that editor's configured
+`wolf` binary and its `--version` too.
+
 ## When the build and the editor disagree
 
 `lspconf onetruth` tests D34 directly. For every sample it runs

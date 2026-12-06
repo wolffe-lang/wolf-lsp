@@ -34,6 +34,9 @@ It holds exactly five things:
 - `samples/` + `samples.toml` — the only `.lu` files any test in this repo may
   touch, and the editor reason each was picked.
 
+At v0.2.45 the prelude still has 27 type candidates: its 18 new names are
+functions. The grammar and all seventeen samples are unchanged from v0.2.42.
+
 ## Why this exists, and why CI never builds the compiler
 
 The interpreter track paid for this lesson: the upstream repo is **private**

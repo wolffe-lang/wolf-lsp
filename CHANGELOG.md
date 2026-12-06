@@ -1,5 +1,28 @@
 # Changelog
 
+## 2026-12-06 — references from an imported module, pin 0.2.45
+
+**Pinned to published wolf 0.2.45** (`0c12ede`). It includes upstream
+`70b69150`, which discovers an imported module's package on disk when its
+importer is closed. Previously sibling imports could fail when that module
+was treated as its own entry, leaving enum variants and other type-dependent
+members without references. There is no client-side lookup or server patch here.
+
+Four new stdio conformance rows cover variant declarations, constructors,
+patterns, and seven open module tabs with the root closed. They failed at
+0.2.42 before the pin moved; the importer-open control already passed.
+
+The acquired Darwin arm64 archive matches the release API's SHA256, checked
+with two hash tools. All seventeen samples and the grammar are unchanged.
+The anchor set gains 17 keys, losing and retargeting none; the prelude gains
+18 functions, losing no names and adding no type.
+
+**74 scripted transcripts re-recorded**, all header-only. **Six retained
+editor captures replayed record for record before header restamping**;
+none was recaptured. All 80 replay against the new release. Generated editor
+pins and compatibility statements now name 0.2.45. Other hosts and editor
+packaging remain separate verification targets, not claims from this replay.
+
 ## 2026-12-01 — the pin at 0.2.42
 
 **Pinned to wolf 0.2.42** (`95e4053`, release 462649415), one release. All five

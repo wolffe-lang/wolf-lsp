@@ -59,6 +59,13 @@ class Gate(unittest.TestCase):
     def main(self):
         return (ROOT / ".github/workflows" / BASE["main"]).read_text()
 
+    def test_imported_member_navigation_uses_the_acquired_server(self):
+        job = blocks(self.main())["server-lane"]
+        step = job.split("      - name: Encoding, negotiation, semantics, oracle and stability suites\n", 1)[1]
+        step = step.split("      # 60 s of seeded fuzzing", 1)[0]
+        self.assertIn("if: steps.acquire.outputs.server == 'downloaded'", step)
+        self.assertIn("--test member_navigation", step)
+
     def test_unlabelled_is_cheap_only(self):
         b = blocks(self.main())
         self.assertIn("plan", b)

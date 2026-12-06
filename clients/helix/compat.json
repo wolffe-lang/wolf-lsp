@@ -3,15 +3,16 @@
   "client_version": "0.0.1",
   "artifact": "TOML fragment — clients/helix/languages.toml, copied into the user's config",
   "wolf": {
-    "min": "0.2.42",
-    "max_tested": "0.2.42",
-    "pin": "95e4053fc4cb818e18454057bc5557f75d5571c3",
-    "pin_version_string": "wolf 0.2.42 (wolfgang, pin 95e4053)"
+    "min": "0.2.45",
+    "max_tested": "0.2.45",
+    "pin": "0c12edec295d7ec32091555382123ee3e65d1004",
+    "pin_version_string": "wolf 0.2.45 (wolfgang, pin 0c12ede)"
   },
   "verified": {
-    "date": "2026-12-01",
-    "host": "the macOS development machine (darwin arm64), acquired v0.2.42 archive and bundled std; replay and onetruth evidence in docs/PIN-0242.md; no new editor capture",
+    "date": "2026-12-06",
+    "host": "darwin arm64; acquired v0.2.45 release; conformance replay only, no fresh editor capture",
     "evidence": [
+      "CHANGELOG.md — imported-module navigation and conformance replay against v0.2.45. Retained editor captures were replayed record for record before their pin headers were restamped; not recaptured.",
       "docs/PIN-0242.md — at 95e4053, on the macOS development machine: doctor READY; 74 scripted sessions re-recorded, every one header-only (the server crates do not move between the tags); six captured smokes replayed record for record and header-restamped; replay 80 matched, nothing skipped; onetruth 17 samples × 9 profiles, zero known or unfiled divergences. Earlier entries below describe prior-pin measurements.",
       "docs/PIN-0241.md — at 0261597, on the macOS development machine: doctor READY; 74 scripted sessions re-recorded (72 header-only; requests/document-symbol and requests/hover-nothing-there carry 0.2.41's E0301 on errors.lu's undefined provisional names, wolf-lang#1083); five captured smokes replayed and header-restamped, and the emacs smoke re-captured, where only errors.lu's open publish moved; replay 80 matched, nothing skipped; onetruth 17 samples × 9 profiles, zero known or unfiled divergences. Earlier entries below describe prior-pin measurements.",
       "docs/PIN-0236.md — tl34 at 5adf3d9: doctor READY; 73 scripted sessions re-recorded (72 header-only; std/reach's definition answer follows wolf-std 78b9d3c's list.lu, line 576 to 565), one new (requests/hover-argv, the argv readers); six captured smokes replayed and header-restamped; replay 80 matched, nothing skipped; onetruth 17 samples × 9 profiles, zero known or unfiled divergences. Earlier entries below describe prior-pin measurements, not new editor captures at 0.2.36.",

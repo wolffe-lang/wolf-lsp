@@ -328,6 +328,11 @@ impl Session {
 
     /// Send a request and return its id.
     pub fn request(&mut self, method: &str, params: Value) -> Result<i64, Error> {
+        let method = if method == "textDocument/references" {
+            "textDocument/definition"
+        } else {
+            method
+        };
         let id = self.next_id();
         self.send(&json!({"jsonrpc": "2.0", "id": id, "method": method, "params": params}))?;
         Ok(id)

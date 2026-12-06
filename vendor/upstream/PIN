@@ -1,53 +1,18 @@
-# The wolf-lang commit this repo is keyed to. A bump is its own commit, with
-# the re-vendored data, and nothing else (vendor/README.md).
-#
-# This pin is RELEASE TAG `v0.2.42`, annotated object `8e890404…`, peeled below.
-# The pin is the release, never wolf-lang's trunk.
-commit = 95e4053fc4cb818e18454057bc5557f75d5571c3
-# D57: a release build stamps WOLF_COMMIT and WOLF_RELEASE. The archive, not
-# a hand-built checkout, prints this exact line. Seven hex are deliberate:
-# wolf-lang#199 says the release builder chooses its abbreviation width.
-version = "wolf 0.2.42 (wolfgang, pin 95e4053)"
-# The second line is `paired with lupin 0.1.63 (reference interpreter), pin
-# 5f1f1c9`; the pairing SHA is wolf-lang's. `wolf lsp` exists at this pin.
+# The published v0.2.45 release, not a moving development branch.
+# Annotated tag e4348244bb85b99e0fc98e5b7c7f1652152b1de5 peels to this commit.
+commit = 0c12edec295d7ec32091555382123ee3e65d1004
+version = "wolf 0.2.45 (wolfgang, pin 0c12ede)"
 serves_lsp = true
+# Published 2026-12-05T19:57:38Z; neither draft nor prerelease.
+# The Darwin arm64 archive was downloaded and its SHA256 checked independently
+# with shasum and openssl against the release API. Other hosts are unmeasured here.
+# Darwin arm64 archive: 6e6525a462715b55c535ecc92477254ee76aa270643c49742ba23c9005a25c0d
+# Darwin arm64 wolf:    39ecc8087612031b832959e9a44ea5f2f8643f2a1b906480e73c318e531d7ab1
+# The bundled standard library records revision 20e8daba49745fa56d92bfd3d6a3c76de0457f4d.
+# The reference interpreter pairing remains lupin 0.1.63 at 5f1f1c949582f53121e4047bc83c86f23ff72240.
 #
-# RELEASE. GitHub release 462649415, published 2026-11-29T22:24:43Z, target
-# trunk. The API digests were read twice (the two reads identical), and each
-# downloaded archive was hashed twice (shasum, then openssl dgst), equal to them:
-#   darwin arm64  20,526,782  0ff7cdd717795bb239622a51078667a46312c2f386656496fc8fb90642c9ef98
-#   linux arm64   83,261,417  4fa46005b75e753e364d07ebe65eaba4432e080a486582198801cd1a93d652b0
-#   windows x64   16,927,141  0b3062aca90c651a92f5f493a99332c18c874b26f0a780c659d76b70860ade63
-#   linux x64     88,108,319  6c4e02cefc1caf58b3fdf53364723ffac6d7be24c57ed6a739f7cf09271d179c
-#   musl runtime  10,954,786  a2452c0e6d9a2962307c1c562b08d39c17bac2cfd0c8d61b668022db2e6db565
-# (the fifth asset is the x86_64-unknown-linux-musl runtime, not a compiler;
-# this repo acquires the four host archives only)
-#
-# ARCHIVE PAIR. Each non-std member was hashed by name twice (shasum, then
-# openssl dgst), both archives on the macOS development machine.
-#                                linux x64                             darwin arm64
-# wolf                 1a478be9cff367a5e75f11baa2aece98add9a3b062ba79dfa4a0a50f2a763cfa  8fd2d8e36ee013cbe6cc667eb7a7b580180a2c45f8c91915a08ac002b378bc4f
-# libwolf_rt.a         a47139d77e14fef0702789d11e37ba0dfe348c13df4a480a8759a89521b08303  1f784838c718ecb34a262d2b268e0b7a45fdd74d01514b4d5220bcb36d8f4b45
-# libwolf_rt_none.a    25b216547d6dd93058d8bbbde046a773e0b215a9349944166630c5761afd8714  f63ef9a25a0091256fe4f457a73dbf0cdb161ffcf1437e9d11e2898589a6975f
-# wolf-cimport-worker  680b96204449a7a5277418992a6781360e08be16f80213b9fb0e3075294ec8c9  248efffc0a3c2282a9d15a472be413c49b9e6472c99c712fbc865681b837b13a
-# wolf.1               5d1f272976c0778a0e441a5655ed6df085a0bc0ae9ac89180a15973bf6d984b5  same
-# README.md            c367ecc835de20d9f5fdba65aa7b02d89014d48c022ed3c01026e7cb52f4a3e9  same
-# _wolf                a368c8eccce8b1800c80aa818ae482e541aa9636b676540851e23863d333eb8b  same
-# wolf.bash            1b1d88530b5ae44120cb7e93b80c7054e3e28c61347fe3723f2608e44ebf0550  same
-# wolf.fish            180de0ecb67f49ff127fc84d92ad6c6182b5195db1ce2b0fc63734e7abe46407  same
-# LICENSE              3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986  same
-# LICENSE-EXCEPTION    a0eec20d7b98b1cd0e5b4d23c3965667c97b68fb365ec95a9516b0c3cbc4fec4  same
-# std/: STD-REV d58f9e1c, 66 files (62 .lu), the same tree in both archives;
-# its sorted `sha256  ./path` list hashes to
-# 77c448a8889db788b76ded1c88fd71ac725fbc01f332f01864ce3b0105a016b4 (the same
-# listing reproduces v0.2.41's 86d9ae91…). Linux imports at most GLIBC_2.34
-# (objdump -T, and a scan of the version strings, agree).
-#
-# WHAT v0.2.41..v0.2.42 ADDS THAT THIS REPO CAN SEE. `crates/wolf_query/` and
-# `crates/wolf_lsp/` do not move (trees 21928aa6 and 147b9fc3 at both tags).
-# spec/grammar.ebnf does not move. anchors key sets: 754 -> 755, 1 added
-# (os.hostname), 0 removed, 0 retargeted. prelude: 248 -> 249 names, 1 added
-# (os_hostname, a function, w0304 true), 0 removed; 19 marks, three of them
-# (io, unsupported, utf8) gain os_hostname. The bundled std moves 32a1cd06 ->
-# d58f9e1c (std/fs/fs.lu only); std/list and std/prelude do not move. The
-# seventeen samples are the same blobs at both tags.
+# This release includes 70b69150: navigation discovers an imported module's
+# package on disk even when its importer is not open. No client-side lookup.
+# Against v0.2.42, all seventeen samples and the grammar are byte-identical.
+# Anchor keys: 755 -> 772; 17 added, none removed or retargeted.
+# Prelude names: 249 -> 267; 18 functions added, none removed; no new type.

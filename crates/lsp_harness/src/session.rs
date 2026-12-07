@@ -817,6 +817,21 @@ mod tests {
     use super::*;
 
     #[test]
+    fn file_uris_ignore_windows_verbatim_prefixes() {
+        for (verbatim, ordinary) in [
+            (r"\\?\C:\work\hello.lu", r"C:\work\hello.lu"),
+            (r"\\?\C:\my samples\hello.lu", r"C:\my samples\hello.lu"),
+        ] {
+            assert_eq!(file_uri(Path::new(verbatim)), file_uri(Path::new(ordinary)));
+        }
+        #[cfg(windows)]
+        assert_eq!(
+            file_uri(Path::new(r"\\?\C:\my samples\hello.lu")),
+            "file:///C:/my%20samples/hello.lu"
+        );
+    }
+
+    #[test]
     fn file_uris_round_trip() {
         let p = if cfg!(windows) {
             PathBuf::from("C:\\work\\samples\\hello.lu")

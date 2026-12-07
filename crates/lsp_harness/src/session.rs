@@ -766,7 +766,7 @@ fn short_uri(uri: &str) -> String {
 /// this function emits is part of what the suite asserts.
 #[must_use]
 pub fn file_uri(path: &Path) -> String {
-    let slashed = crate::slash_path(path);
+    let slashed = crate::slash_path(&strip_verbatim(path));
     let mut out = String::from("file://");
     // A Windows path starts `C:/…` with no leading slash; the URI needs one.
     if !slashed.starts_with('/') {

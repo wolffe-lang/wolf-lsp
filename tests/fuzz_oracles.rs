@@ -166,6 +166,65 @@ fn the_round_trip_oracle_passes_on_a_correct_undo() {
 }
 
 #[test]
+fn a_publish_for_an_older_text_is_not_read_as_the_answer() {
+    // wolf-lsp#72. The server publishes 100 ms after an edit, so an edit
+    // storm that pauses that long leaves a publish nobody asked for in the
+    // inbox. Read as the answer to the next save, it made an exact undo look
+    // like leaked state, and every later answer was one behind.
+    //
+    // The order is forced, not waited for: the undo is sent only once the
+    // publish for the text without the `;` has arrived.
+    let Some(server) = support::server() else {
+        return;
+    };
+    let workspace = server.samples();
+    let profile = server.profile("minimal");
+    let path = workspace.join("grammar/semicolon.lu");
+    let original = support::read(&workspace, "grammar/semicolon.lu");
+    let uri = lsp_harness::session::file_uri(&path);
+
+    let mut session = server.session(&workspace, &profile);
+    fuzz::open(&mut session, &uri, &original, 1).expect("open");
+    let initial = fuzz::read_state(&mut session, &uri).expect("initial state");
+    assert_eq!(
+        initial.diagnostics.len(),
+        1,
+        "the subject has one diagnostic"
+    );
+
+    let semi = stray_semicolon(&original);
+    let broken = lsp_harness::drive::splice(&original, semi, semi + 1, b"");
+    let cursor = session.log_len();
+    fuzz::change(&mut session, &uri, &broken, 2).expect("edit");
+    let deadline = Instant::now() + lsp_harness::session::DEFAULT_TIMEOUT;
+    while !session.log_from(cursor).iter().any(|(m, _)| {
+        m["method"] == "textDocument/publishDiagnostics" && m["params"]["uri"] == uri.as_str()
+    }) {
+        assert!(
+            Instant::now() < deadline,
+            "the debounced publish never came"
+        );
+        // An answered request brings in whatever arrived before it, and
+        // leaves the publish unclaimed.
+        let id = session
+            .request(
+                "textDocument/documentSymbol",
+                json!({"textDocument": {"uri": uri}}),
+            )
+            .expect("request");
+        session.response(id, Instant::now()).expect("answer");
+    }
+
+    fuzz::change(&mut session, &uri, &original, 3).expect("undo");
+    let after = fuzz::read_state(&mut session, &uri).expect("state after");
+    assert_eq!(
+        after.diagnostics, initial.diagnostics,
+        "the publish for the text without the `;` was read as the answer for the text with it"
+    );
+    session.shutdown_exit().expect("clean shutdown");
+}
+
+#[test]
 fn the_sync_mode_equivalence_oracle_catches_a_planted_bug() {
     // Planted defect: the two delivery paths do not actually end at the same
     // text. The oracle must notice — otherwise "the path taken to a document

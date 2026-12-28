@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+- **The fuzz oracles no longer read an older publish as the answer to a save**
+  (wolf-lsp#72). The server publishes 100 ms after an edit. When an edit storm
+  paused that long, the publish it left behind was taken for the next save's,
+  and an exact undo looked like leaked state. The harness now waits for one
+  answered request before it saves, drops what was published until then, and
+  refuses a publish that names an older version. The server was not at fault.
+
 ## 2026-12-06 — references from an imported module, pin 0.2.45
 
 **Pinned to published wolf 0.2.45** (`0c12ede`). It includes upstream

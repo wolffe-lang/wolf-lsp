@@ -468,16 +468,11 @@ fn probe(session: &mut Session, uri: &str, rng: &mut Rng) -> Result<(), session:
 
 /// Save-then-read: force a publish and collect everything comparable.
 ///
-/// `didSave` flushes the debounce immediately, which is what makes this
-/// deterministic — waiting out the 100 ms window would race the next edit.
+/// `didSave` flushes the debounce immediately, so nothing here waits out the
+/// 100 ms window. An edit storm that paused that long has already been
+/// published for, though: [`Session::diagnostics_on_save`] steps over those.
 pub fn read_state(session: &mut Session, uri: &str) -> Result<State, session::Error> {
-    let started = Instant::now();
-    session.notify(
-        "textDocument/didSave",
-        json!({"textDocument": {"uri": uri}}),
-    )?;
-    let (published, _) =
-        session.notification("textDocument/publishDiagnostics", Some(uri), started)?;
+    let published = session.diagnostics_on_save(uri)?;
     let diagnostics = published
         .pointer("/params/diagnostics")
         .and_then(Value::as_array)

@@ -23,7 +23,7 @@
 //! file. A harness that can hang is a CI job that burns its whole timeout and
 //! reports nothing, which is strictly worse than a fast wrong answer.
 
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 use std::io::BufReader;
 use std::path::{Path, PathBuf};
 use std::process::{Child, ChildStdin, Command, Stdio};
@@ -119,6 +119,42 @@ impl From<std::io::Error> for Error {
     }
 }
 
+/// Whether `msg` publishes diagnostics for `uri`.
+fn is_publish_for(msg: &Value, uri: &str) -> bool {
+    msg.get("method").and_then(Value::as_str) == Some("textDocument/publishDiagnostics")
+        && msg.pointer("/params/uri").and_then(Value::as_str) == Some(uri)
+}
+
+/// Whether a publish may be the answer for `version`: it names none older,
+/// or one of the two is not known.
+fn is_for_version(msg: &Value, version: Option<i64>) -> bool {
+    match (
+        msg.pointer("/params/version").and_then(Value::as_i64),
+        version,
+    ) {
+        (Some(named), Some(sent)) => named >= sent,
+        _ => true,
+    }
+}
+
+/// The document and version of a message that gives the server a whole text.
+/// A change that carries only ranges gives none: under full sync the server
+/// is to leave its text, and so its version, alone.
+fn text_sent(msg: &Value) -> Option<(&str, i64)> {
+    match msg.get("method")?.as_str()? {
+        "textDocument/didOpen" => {}
+        "textDocument/didChange" => {
+            let changes = msg.pointer("/params/contentChanges")?.as_array()?;
+            if changes.iter().all(|c| c.get("range").is_some()) {
+                return None;
+            }
+        }
+        _ => return None,
+    }
+    let doc = msg.pointer("/params/textDocument")?;
+    Some((doc.get("uri")?.as_str()?, doc.get("version")?.as_i64()?))
+}
+
 /// What the reader thread hands back.
 enum Incoming {
     Message(Value),
@@ -137,6 +173,8 @@ pub struct Session {
     stderr: Arc<Mutex<String>>,
     /// Messages that arrived but no waiter has claimed.
     inbox: VecDeque<Value>,
+    /// The version of the last whole text sent for each document, by URI.
+    versions: HashMap<String, i64>,
     /// **Arrival order**, every message, with the instant it landed.
     ///
     /// Separate from `inbox` on purpose. The inbox is a work queue that
@@ -249,6 +287,7 @@ impl Session {
             stderr_pump: Some(stderr_pump),
             stderr: buffer,
             inbox: VecDeque::new(),
+            versions: HashMap::new(),
             log: Vec::new(),
             ended: false,
             framing_error: None,
@@ -299,6 +338,9 @@ impl Session {
 
     /// Send a well-formed message.
     pub fn send(&mut self, msg: &Value) -> Result<(), Error> {
+        if let Some((uri, version)) = text_sent(msg) {
+            self.versions.insert(uri.to_string(), version);
+        }
         let body = serde_json::to_vec(msg).expect("a Value always serializes");
         let stdin = self
             .stdin
@@ -444,6 +486,43 @@ impl Session {
                 Some(u) => m.pointer("/params/uri").and_then(Value::as_str) == Some(u.as_str()),
             }
         })
+    }
+
+    /// Save a document and wait for the diagnostics of the text it has now.
+    ///
+    /// The server publishes some time after an edit, asked or not, so a
+    /// publish for an older text may be waiting unclaimed. [`notification`]
+    /// would hand that one over as the answer (wolf-lsp#72). Here a publish
+    /// that names its version must not name one older than the last text
+    /// sent.
+    ///
+    /// One that names none cannot be checked, and `wolf lsp` names none. For
+    /// those a request goes first, and what was published by the time it is
+    /// answered is dropped. That is everything older: the server takes an
+    /// edit only once each publish begun before it has been sent or given
+    /// up, and it answers the request after it has taken every edit.
+    ///
+    /// [`notification`]: Session::notification
+    pub fn diagnostics_on_save(&mut self, uri: &str) -> Result<Value, Error> {
+        let started = Instant::now();
+        let id = self.request(
+            "textDocument/documentSymbol",
+            json!({"textDocument": {"uri": uri}}),
+        )?;
+        self.response(id, started)?;
+        self.inbox.retain(|m| !is_publish_for(m, uri));
+        let version = self.versions.get(uri).copied();
+        let started = Instant::now();
+        self.notify(
+            "textDocument/didSave",
+            json!({"textDocument": {"uri": uri}}),
+        )?;
+        let timeout = self.timeout;
+        let awaited = format!("diagnostics for {uri} at version {version:?}");
+        let (msg, _) = self.wait_for(&awaited, started, timeout, |m| {
+            is_publish_for(m, uri) && is_for_version(m, version)
+        })?;
+        Ok(msg)
     }
 
     /// Collect everything that arrives within `window`, then stop.
@@ -815,6 +894,42 @@ pub fn uri_to_path(uri: &str) -> Option<PathBuf> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_publish_for_an_older_version_is_not_the_answer() {
+        let publish = |version: Value| {
+            json!({"method": "textDocument/publishDiagnostics",
+                   "params": {"uri": "file:///a.lu", "diagnostics": [], "version": version}})
+        };
+        assert!(!is_for_version(&publish(json!(2)), Some(3)));
+        assert!(is_for_version(&publish(json!(3)), Some(3)));
+        // A server that says nothing, or a document never opened here.
+        assert!(is_for_version(&publish(Value::Null), Some(3)));
+        assert!(is_for_version(&publish(json!(2)), None));
+        assert!(is_publish_for(&publish(json!(3)), "file:///a.lu"));
+        assert!(!is_publish_for(&publish(json!(3)), "file:///b.lu"));
+    }
+
+    #[test]
+    fn only_a_whole_text_moves_a_documents_version() {
+        let change = |changes: Value| {
+            json!({"method": "textDocument/didChange",
+                   "params": {"textDocument": {"uri": "file:///a.lu", "version": 7},
+                              "contentChanges": changes}})
+        };
+        let whole = change(json!([{"text": "x"}]));
+        assert_eq!(text_sent(&whole), Some(("file:///a.lu", 7)));
+        assert_eq!(
+            text_sent(&change(json!([{"range": {}, "text": "x"}]))),
+            None
+        );
+        let open = json!({"method": "textDocument/didOpen",
+                          "params": {"textDocument": {"uri": "file:///a.lu", "version": 1}}});
+        assert_eq!(text_sent(&open), Some(("file:///a.lu", 1)));
+        let save = json!({"method": "textDocument/didSave",
+                          "params": {"textDocument": {"uri": "file:///a.lu", "version": 1}}});
+        assert_eq!(text_sent(&save), None);
+    }
 
     #[test]
     fn file_uris_ignore_windows_verbatim_prefixes() {
